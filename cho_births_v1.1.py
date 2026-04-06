@@ -366,5 +366,31 @@ if files:
     total_row["Barangay"] = "GRAND TOTAL"
     annual_display = pd.concat([annual, total_row], ignore_index=True)
 
+    # 1. Show the Dataframe first
     st.subheader("Annual Health Records Summary")
     st.dataframe(annual_display, use_container_width=True)
+
+    # 2. Add a separator
+    #st.markdown("---")
+
+    # 3. Create the Excel file in memory
+    # IMPORTANT: Ensure this 'try' block is indented inside 'if files:'
+    try:
+        output = io.BytesIO()
+        with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+            annual_display.to_excel(writer, index=False, sheet_name='Summary')
+            # Optional: formatting can go here
+        
+        excel_data = output.getvalue()
+
+        # 4. Display the Download Button
+        st.download_button(
+            label="Download Report",
+            data=excel_data,
+            file_name="CHO_Birth_Summary.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+    except Exception as e:
+        st.error(f"Error generating Excel file: {e}")
+
+  
